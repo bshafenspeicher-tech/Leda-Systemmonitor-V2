@@ -6,8 +6,8 @@ const hotelMap={
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export default async function handler(req){
 try{
- const store=getStore({name:'leda-monitor-manual-v1',consistency:'strong'});
  if(req.method==='GET'){
+  const store=getStore({name:'leda-monitor-manual-v1',consistency:'strong'});
   const keys=Object.entries(hotelMap).flatMap(([service,hotels])=>hotels.map(hotel=>({service,hotel,key:`${service}::${hotel}`})));
   const found=await Promise.all(keys.map(async ({key})=>[key,await store.get(key,{type:'json',consistency:'strong'})]));
   return json({records:Object.fromEntries(found.filter(([,v])=>v))});
@@ -20,6 +20,7 @@ try{
  if(supplied!==expected)return json({error:'Bearbeitungscode ungültig'},401);
  let body;try{body=await req.json()}catch{return json({error:'Ungültige Eingabe'},400)}
  if(body.action==='verify')return json({ok:true,editor:true});
+ const store=getStore({name:'leda-monitor-manual-v1',consistency:'strong'});
  const {service,hotel,status,reset}=body;
  if(!hotelMap[service]?.includes(hotel))return json({error:'System und Hotel nicht erlaubt oder live-geprüft'},400);
  if(!['ok','warn','down'].includes(status))return json({error:'Ungültiger Status'},400);

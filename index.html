@@ -19,10 +19,9 @@ const S=[
 {id:'web_all',name:'Websites der LEDA Gruppe',sub:'5 Domains · gemeinsame Übersicht mit Einzelstatus',group:'web',hotels:h3,url:'',auto:true},
 {id:'book_all',name:'Buchungsmaschinen',sub:'3 Buchungseinstiege · Erreichbarkeit je Hotel',group:'book',hotels:h3,url:'',auto:true},
 {id:'apaleo',name:'Apaleo PMS',sub:'PMS · Reservierungen',group:'systems',hotels:h3,url:'https://status.apaleo.com/',auto:true},
-{id:'adyen',name:'Apaleo Pay (Adyen)',sub:'Zahlungsabwicklung',group:'systems',hotels:h3,url:'https://status.adyen.com/',auto:true},
 {id:'hns',name:'HotelNetSolutions',sub:'Channel Manager · IBE',group:'systems',hotels:h3,url:'https://status.hotelnetsolutions.de/',auto:true},
 {id:'straiv',name:'Straiv',sub:'Digital Check-in · Gästereise',group:'systems',hotels:h3,url:'https://www.straiv.io/',auto:false},
-{id:'lightspeed',name:'Lightspeed',sub:'POS · Gastronomie',group:'systems',hotels:['hafen','delft'],url:'https://status.lightspeedhq.com/',auto:true},
+{id:'lightspeed',name:'Lightspeed Restaurant',sub:'POS · Restaurant-Produktfamilien',group:'systems',hotels:['hafen','delft'],url:'https://status.lightspeedhq.com/',auto:true},
 {id:'umnify',name:'Umnify',sub:'Hotelorganisation',group:'systems',hotels:h3,url:'',auto:false},
 {id:'dialogshift',name:'DialogShift',sub:'Chatbot · Phone AI',group:'systems',hotels:h3,url:'https://www.dialogshift.com/',auto:false},
 {id:'progros',name:'ProGros Order',sub:'Einkauf und Bestellungen',group:'systems',hotels:h3,url:'https://www.progros.de/',auto:false},
@@ -31,7 +30,7 @@ const S=[
 {id:'tse2',name:'TSE 2 · Hotelserver',sub:'Technische Sicherheitseinrichtung · Hotelserver',group:'systems',hotels:h3,url:'',auto:false},
 {id:'outlook',name:'Outlook Mail',sub:'E-Mail-Kommunikation · Status manuell verwaltet',group:'systems',hotels:h3,url:'https://status.cloud.microsoft/m365/',auto:false},
 {id:'schulte',name:'Schulte-Schlagbaum',sub:'Schließanlage · nur Frisia',group:'systems',hotels:['frisia'],url:'',auto:false},
-{id:'booking',name:'Booking.com',sub:'OTA · Connectivity-Status',group:'systems',hotels:h3,url:'https://connect.booking.com/status',auto:true},
+{id:'booking',name:'Booking.com',sub:'OTA · Reservierungen (manuell)',group:'systems',hotels:h3,url:'https://connect.booking.com/status',auto:false},
 {id:'expedia',name:'Expedia',sub:'OTA · Reservierungen',group:'systems',hotels:h3,url:'https://partner.expediagroup.com/',auto:false},
 {id:'check24',name:'CHECK24',sub:'OTA · Reservierungen',group:'systems',hotels:h3,url:'https://www.check24.de/',auto:false},
 {id:'hrs',name:'HRS',sub:'OTA · Verbindungen (manuell)',group:'systems',hotels:h3,url:'https://www.hrs.com/',auto:false}
@@ -72,7 +71,7 @@ await loadShared(true);E('syncMsg').textContent='Zuletzt zentral gespeichert: '+
 E('dlgHotel').addEventListener('change',loadManual);E('dlgCancel').addEventListener('click',()=>E('statusDlg').close());
 E('dlgReset').addEventListener('click',async()=>{try{await saveManual(true)}catch(e){alert(e.message)}});
 E('statusForm').addEventListener('submit',async e=>{e.preventDefault();try{await saveManual(false)}catch(e){alert(e.message)}});
-E('editAccess').addEventListener('click',async()=>{if(isEditor){isEditor=false;editKey='';E('editAccess').textContent='Administrator anmelden';display();return;}const v=prompt('Administrationscode eingeben:');if(!v)return;try{const r=await fetch('/.netlify/functions/manual',{method:'POST',headers:{'Content-Type':'application/json','X-LEDA-Edit-Key':v},body:JSON.stringify({action:'verify'})});if(!r.ok)throw Error('Code ungültig oder Server nicht eingerichtet');isEditor=true;editKey=v;E('editAccess').textContent='Bearbeitung beenden';display();}catch(e){alert(e.message)}});
+E('editAccess').addEventListener('click',async()=>{if(isEditor){isEditor=false;editKey='';E('editAccess').textContent='Administrator anmelden';display();return;}const v=prompt('Administrationscode eingeben:');if(!v)return;try{const r=await fetch('/.netlify/functions/manual',{method:'POST',headers:{'Content-Type':'application/json','X-LEDA-Edit-Key':v},body:JSON.stringify({action:'verify'})});if(!r.ok){const reply=await r.json().catch(()=>({}));throw Error(reply.error||('Administratorprüfung fehlgeschlagen (HTTP '+r.status+')'));}isEditor=true;editKey=v;E('editAccess').textContent='Bearbeitung beenden';display();}catch(e){alert(e.message)}});
 E('hotelTabs').querySelectorAll('[data-hotel]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.hotel;display()}));
 E('search').addEventListener('input',display);
 E('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({time:new Date().toISOString(),checkedAt,remote,manual},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='LEDA-Systemmonitor-Export.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)});

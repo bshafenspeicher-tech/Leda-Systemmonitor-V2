@@ -1,3 +1,10 @@
+# LEDA Systemmonitor V7 – Adyen entfernt
+
+- „Apaleo Pay (Adyen)“ vollständig aus der Benutzeroberfläche entfernt.
+- Adyen-Live-Abfrage aus der Serverfunktion entfernt. Damit erzeugt die Zeitplanung auch keine neuen Adyen-Statusbenachrichtigungen.
+- Alle übrigen Einstellungen aus V6 inklusive Booking.com manuell, Lightspeed Restaurant live und Admin-Fix bleiben bestehen.
+- Veröffentlichung: Inhalt dieses Projektordners ins bestehende GitHub-Repository übernehmen, committen und Netlify-Deploy für `delightful-pika-4c4193` kontrollieren.
+
 # LEDA Systemmonitor V5 – Netlify + Teams + Outlook
 
 ## Geändert
@@ -34,3 +41,18 @@
 ## Workflow-Felder
 `eventId`, `source`, `service`, `hotel`, `oldStatus`, `newStatus`, `time`, `note`, `dashboardUrl`.
 `oldStatus` und `newStatus`: `ok` = Grün, `warn` = Gelb, `down` = Rot, `unknown` = Unbekannt.
+
+
+## Administrator-Fix (08.12.2026)
+- Der Admin-Verbindungstest (`action: verify`) prüft jetzt den Bearbeitungscode, bevor eine Netlify-Blobs-Verbindung aufgebaut wird. Dadurch kann ein noch nicht korrekt angebundener Speicher die Anmeldung nicht mehr verdecken.
+- Die Anmeldemaske zeigt jetzt die tatsächliche Server-Fehlermeldung.
+- Unbedingt auf dem **aktuellen** Netlify-Projekt `delightful-pika-4c4193` deployen (ältere README-Schritte zur früheren Domain ignorieren).
+- `LEDA_EDIT_KEY` als Netlify-Umgebungsvariable mit **mindestens 12 Zeichen** setzen; Scope muss Functions umfassen und Kontext Production. Nach Änderungen einen neuen Deploy starten.
+- `LEDA_DASHBOARD_URL` optional auf `https://delightful-pika-4c4193.netlify.app/` setzen.
+- Falls nach erfolgreicher Anmeldung die Statusspeicherung scheitert, `manual`-Function-Logs prüfen: der Speicherschritt ist ein eigener Test.
+
+
+## V6 – Booking.com & Lightspeed
+- Booking.com ist ausschließlich manuell; kein automatischer Backend-Abruf und keine automatische Live-Benachrichtigung für diesen Anbieter. Die manuelle Statusänderung wird wie andere manuelle Anbieter zentral gespeichert.
+- Lightspeed: offizielle Statusquelle `https://status.lightspeedhq.com/` und `https://status.lightspeedhq.com/api/v2/summary.json`. Live-Abfrage berücksichtigt nur die übergeordneten Lightspeed Restaurant-Produktfamilien K/G/L/O (nicht Retail/E-Commerce). Damit kann weiterhin eine andere Restaurant-Serie die Gesamtanzeige beeinflussen. Bei bekannter tatsächlich genutzter Restaurant-Serie sollte der Filter weiter eingegrenzt werden.
+- Die bestehende Admin-Reparatur ist enthalten. Aktualisierung über das vorhandene GitHub-Repository und Netlify-Deployment.
