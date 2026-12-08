@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "service": {
+      "type": "string"
+    },
+    "hotel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "oldStatus": {
+      "type": "string"
+    },
+    "newStatus": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "dashboardUrl": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "source",
+    "service",
+    "oldStatus",
+    "newStatus",
+    "time",
+    "dashboardUrl"
+  ]
+}
